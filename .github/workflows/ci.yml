@@ -31,12 +31,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            fontconfig \
+            lmodern \
             make \
             poppler-utils \
             texlive-fonts-extra \
+            texlive-fonts-extra-links \
+            texlive-fonts-recommended \
             texlive-latex-extra \
             texlive-pictures \
             texlive-xetex
+          fc-cache -f
 
       - name: Verify archived figure checksums and JSON metadata
         run: |
