@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+._*
+
+# LaTeX build artifacts & compiled outputs
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.pdf
+*.ps
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+_minted-*/
+build/
+pages/
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
