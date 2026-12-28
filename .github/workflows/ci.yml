@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    name: Build LaTeX PDF & Verify Archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install XeLaTeX toolchain and poppler-utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            make \
+            poppler-utils \
+            texlive-fonts-extra \
+            texlive-latex-extra \
+            texlive-pictures \
+            texlive-xetex
+
+      - name: Verify archived figure checksums and JSON metadata
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+
+          data = json.loads(pathlib.Path("article_extract.json").read_text(encoding="utf-8"))
+          assert data["cve"] == "CVE-2026-123007"
+          for fig in data["figures"]:
+              for theme in ("light", "dark"):
+                  entry = fig["local_files"][theme]
+                  digest = hashlib.sha256(pathlib.Path(entry["path"]).read_bytes()).hexdigest()
+                  assert digest == entry["sha256"], f"SHA-256 mismatch for {entry['path']}"
+          social = data["social_image"]
+          digest = hashlib.sha256(pathlib.Path(social["path"]).read_bytes()).hexdigest()
+          assert digest == social["sha256"], "SHA-256 mismatch for social banner"
+          print("All archived figure SHA-256 digests verified.")
+          PY
+
+      - name: Build vector-TikZ PDF and PNG-fallback PDF
+        run: |
+          make pdf
+          make check
+          make pdf-png
+          test -s dynamic-weird-machine-programming-png.pdf
+
+      - name: Verify hermetic make install and make uninstall
+        run: |
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          make install DESTDIR="$STAGE" PREFIX=/usr/local
+          test -f "$STAGE/usr/local/share/doc/dynamic-weird-machine-programming/dynamic-weird-machine-programming.pdf"
+          make uninstall DESTDIR="$STAGE" PREFIX=/usr/local
+          test -z "$(find "$STAGE" -type f)"

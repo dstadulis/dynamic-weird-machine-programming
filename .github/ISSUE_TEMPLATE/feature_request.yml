@@ -1,0 +1,11 @@
+name: Enhancement Request
+description: Suggest an improvement to LaTeX typography, TikZ figures, or build tooling
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change
+      description: Describe the improvement and why it helps readers or offline builders.
+    validations:
+      required: true
