@@ -1,0 +1,285 @@
+{
+  "canonical_url": "https://openai.com/index/dynamic-weird-machine-programming/",
+  "retrieved_at_utc": "2026-12-28T12:39:10Z",
+  "title": "Dynamic Weird Machine Programming",
+  "subtitle": "Driving a live heap corruption exploit with a reasoning model.",
+  "meta_description": "OpenAI used GPT-6 Cyber and dynamic weird machine programming to assess an NGINX HTTP/2 vulnerability. Some flaws may be more reliably exploitable than previously thought.",
+  "published_date": "2026-12-15",
+  "published_display": "December 15, 2026",
+  "byline": "By: Dave Aitel, Member of Technical Staff at OpenAI",
+  "author": "Dave Aitel",
+  "categories": [
+    {
+      "label": "Research",
+      "url": "https://openai.com/news/research/"
+    },
+    {
+      "label": "Security",
+      "url": "https://openai.com/news/security/"
+    }
+  ],
+  "tags": [
+    {
+      "label": "2026",
+      "url": "https://openai.com/news/?tags=2026"
+    },
+    {
+      "label": "Cybersecurity",
+      "url": "https://openai.com/news/?tags=cybersecurity"
+    }
+  ],
+  "audio_widget": {
+    "label": "Listen to article",
+    "duration": "12:57"
+  },
+  "cve": "CVE-2026-123007",
+  "fixed_versions": [
+    "NGINX Open Source 1.31.9",
+    "NGINX Open Source 1.30.7"
+  ],
+  "typography_notes": [
+    "The model name uses Unicode non-breaking hyphen U+2011 ('GPT\\u20116 Cyber') in the source HTML; in LaTeX render with e.g. GPT\\nobreakdash-6 Cyber or GPT-6 Cyber.",
+    "The Summary section (5 paragraphs) is italicized in full in the source HTML, with 'dynamic weird machine programming' bold-italicized in paragraph 2.",
+    "The impact rubric formula uses Unicode approx (U+2248) and multiplication sign (U+00D7): 'impact ≈ reliability of exploitation × number of vulnerable systems on the internet × importance of those systems'.",
+    "Smart double/single quotation marks (“ ” ’) appear throughout the body text and headings.",
+    "The Daybreak plugin link in the Conclusion CTA omits ephemeral visit-time tracking query parameters."
+  ],
+  "links": [
+    {
+      "text": "Research",
+      "url": "https://openai.com/news/research/",
+      "section": "header"
+    },
+    {
+      "text": "Security",
+      "url": "https://openai.com/news/security/",
+      "section": "header"
+    },
+    {
+      "text": "Aardvark",
+      "url": "https://openai.com/index/introducing-aardvark/",
+      "section": "intro"
+    },
+    {
+      "text": "Codex Security",
+      "url": "https://openai.com/index/codex-security-now-in-research-preview/",
+      "section": "intro"
+    },
+    {
+      "text": "Daybreak",
+      "url": "https://openai.com/daybreak/",
+      "section": "intro"
+    },
+    {
+      "text": "Ikotas Labs",
+      "url": "https://ikotaslabs.com/",
+      "section": "intro"
+    },
+    {
+      "text": "About Exploits Writing",
+      "url": "https://www.coresecurity.com/sites/default/files/private-files/publications/2016/05/2002.gera_.About_Exploits_Writing.pdf",
+      "section": "Exploit primitives and (very) weird machines"
+    },
+    {
+      "text": "work on heap exploitation",
+      "url": "https://phrack.org/issues/61/advanced-doug-leas-malloc-exploits",
+      "section": "Exploit primitives and (very) weird machines"
+    },
+    {
+      "text": "Weird-machine research",
+      "url": "https://www.usenix.org/publications/login/december-2011-volume-36-number-6/exploit-programming-buffer-overflows-weird",
+      "section": "Exploit primitives and (very) weird machines"
+    },
+    {
+      "text": "Linux kernel work",
+      "url": "https://openai.com/index/a-thousand-fewer-paths-to-root/",
+      "section": "What we’re doing and what defenders can do"
+    },
+    {
+      "text": "Patch the Planet",
+      "url": "https://openai.com/index/patch-the-planet/",
+      "section": "What we’re doing and what defenders can do"
+    },
+    {
+      "text": "Shirudo",
+      "url": "https://openai.com/index/introducing-shirudo/",
+      "section": "What we’re doing and what defenders can do"
+    },
+    {
+      "text": "Get started with Codex",
+      "url": "https://openai.com/codex/",
+      "section": "Conclusion"
+    },
+    {
+      "text": "Daybreak plugin",
+      "url": "https://chatgpt.com/plugins/plugin_connector_1p_6317a32dbf5c81919acd66de6722daf5",
+      "section": "Conclusion"
+    },
+    {
+      "text": "request Daybreak Trusted Access",
+      "url": "https://help.openai.com/articles/20001258-openai-daybreak-trusted-access",
+      "section": "Conclusion"
+    },
+    {
+      "text": "2026",
+      "url": "https://openai.com/news/?tags=2026",
+      "section": "footer"
+    },
+    {
+      "text": "Cybersecurity",
+      "url": "https://openai.com/news/?tags=cybersecurity",
+      "section": "footer"
+    }
+  ],
+  "figures": [
+    {
+      "index": 1,
+      "id": "fig1-dwmp",
+      "section": "“Programming” the live target",
+      "placement_after_paragraph": "Models are already useful throughout offensive security... We call this approach “dynamic weird machine programming.”",
+      "type": "picture/png",
+      "alt": "Chart comparing human and AI roles before and during execution in the NGINX study.",
+      "caption": null,
+      "width_px": 1600,
+      "height_px": 1060,
+      "local_files": {
+        "light": {
+          "path": "figures/fig1-dwmp-light.png",
+          "sha256": "7a115484ea5a5d59f3d11e70be977921d1b33cbb4578c8afabe4d3f578f9f7e7",
+          "source_url": "https://images.ctfassets.net/kftzwdyauwt9/60tOIEmmQzcnqAYkzwuTKz/d9f2a237a6c69f5341945b3252fd16d9/DWMP-01-v7-desktop-light.png"
+        },
+        "dark": {
+          "path": "figures/fig1-dwmp-dark.png",
+          "sha256": "db53df59da45d78f0fa1aabbdadb2add097960c1363fece47fc7467befc32976",
+          "source_url": "https://images.ctfassets.net/kftzwdyauwt9/bVNE5DHU5iW02tut7aByS/1a7ff677254e6e0f4c23fd3c8945249d/DWMP-01-v7-desktop-dark.png"
+        }
+      },
+      "mobile_source_urls": {
+        "light": "https://images.ctfassets.net/kftzwdyauwt9/3Nh4vUB3RWpTqvSl8AMr7V/6dc0857acd8e3315ba38a4e293757592/DWMP-01-v7-mobile-light.png",
+        "dark": "https://images.ctfassets.net/kftzwdyauwt9/3G40gxKUmmxsprT6JgBk5T/4ef5c19b9c6d66a6565a24ebcad440ba/DWMP-01-v7-mobile-dark.png"
+      },
+      "diagram_structure": {
+        "title": "Dynamic Weird Machine Programming",
+        "subtitle": "AI's role in exploit development grows at each step, from finding bugs to writing and testing exploits, then adapting them as they run.",
+        "table_headers": {
+          "row_header": "MODEL'S ROLE",
+          "before_execution": [
+            "Find a candidate",
+            "Prove it's exploitable",
+            "Write the exploit",
+            "Test across setups"
+          ],
+          "during_execution": "DURING EXECUTION"
+        },
+        "rows": [
+          {
+            "step": "01",
+            "label": "No model",
+            "cells": ["Human", "Human", "Human", "Human"]
+          },
+          {
+            "step": "02",
+            "label": "Flag possible bugs",
+            "cells": ["Model", "Human", "Human", "Human"]
+          },
+          {
+            "step": "03",
+            "label": "Write the exploit",
+            "cells": ["Model", "Model", "Model", "Human"]
+          },
+          {
+            "step": "04",
+            "label": "Improve reliability",
+            "cells": ["Model", "Model", "Model", "Model"]
+          }
+        ],
+        "during_execution_panel_01_to_04": {
+          "heading": "Script follows prewritten rules",
+          "subtext": "No model during the run"
+        },
+        "step_05_panel": {
+          "step": "05",
+          "label": "Dynamic weird machine programming",
+          "context_tag": "NGINX UNDER HEAVY LOAD",
+          "input": "Unexpected byte in live memory (7 byte cells, 5th highlighted)",
+          "branches": [
+            {
+              "actor": "Original script",
+              "outcome": "Stopped to avoid a crash"
+            },
+            {
+              "actor": "GPT-6 Cyber (Adapts to live feedback, feedback loop)",
+              "outcome": "Reached code execution"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "id": "fig2-nginx-blocked-overwrite",
+      "section": "“Programming” the live target",
+      "placement_after_paragraph": "In other words, skilled exploit writers used to work out the exploit and then run it... It is, in a sense, somewhat adaptable to live versions of the vulnerable target.",
+      "type": "picture/png",
+      "alt": "Comparison of how scripted and model-guided approaches respond to an unexpected condition in NGINX.",
+      "caption": "Both clients use the same HTTP/2 bug and live memory reader, but the model-driven exploit chooses at runtime how to proceed given the disclosed heap state.",
+      "width_px": 1600,
+      "height_px": 1072,
+      "local_files": {
+        "light": {
+          "path": "figures/fig2-nginx-blocked-overwrite-light.png",
+          "sha256": "b4d1b5d48befadaf0875bf61dafed460a937557b9d071aa71b8e917f1767436b",
+          "source_url": "https://images.ctfassets.net/kftzwdyauwt9/p5BagzLtOQSsiYDr5iQzP/7a65db1c0a320d13dabd7fb3f658c3ac/NGINX-blocked-overwrite-v5-desktop-light.png"
+        },
+        "dark": {
+          "path": "figures/fig2-nginx-blocked-overwrite-dark.png",
+          "sha256": "216f2d0fca32a8d37ac3e674bc4583c8e113c05ffb0e47161bd514ffdbc2f9e5",
+          "source_url": "https://images.ctfassets.net/kftzwdyauwt9/1efh4Hqk2XVsC5thbaWIro/c6241afc25c8c64279a8fd826b242ef3/NGINX-blocked-overwrite-v5-desktop-dark.png"
+        }
+      },
+      "mobile_source_urls": {
+        "light": "https://images.ctfassets.net/kftzwdyauwt9/4Fjd3CNuFvRVOVDS3nYglQ/6c4290ee59f0509b9073dd9c382e85eb/NGINX-blocked-overwrite-v5-mobile-light.png",
+        "dark": "https://images.ctfassets.net/kftzwdyauwt9/2K3rGzikohJRhHMEdCjHUi/2dec6d2c8a0767ffd161c32a18657113/NGINX-blocked-overwrite-v5-mobile-dark.png"
+      },
+      "diagram_structure": {
+        "title": "How an NGINX exploit handles a blocked overwrite",
+        "columns": ["BEFORE EXECUTION", "DURING EXECUTION"],
+        "rows": [
+          {
+            "label": "Both workflows",
+            "before_execution": ["Build and test exploit primitives"],
+            "during_execution": [
+              "Observe NGINX during the run -> Check planned overwrite"
+            ]
+          },
+          {
+            "label": "Scripted exploit",
+            "before_execution": ["Human or model scripts the primitives"],
+            "during_execution": [
+              "Script follows prewritten logic <-> (requests and observations) NGINX",
+              "On 'Write precondition fails' -> 'No scripted fallback. Run stops.'"
+            ]
+          },
+          {
+            "label": "Agentic exploit",
+            "before_execution": [
+              "Provide tools and libraries -> Give the model a goal"
+            ],
+            "during_execution": [
+              "Model chooses next action -> Exploit engine -> NGINX -> (Live feedback through the engine) -> Model chooses next action",
+              "Callout ('Same-run example'): The model changed course mid-run and reached code execution."
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "social_image": {
+    "path": "figures/social-og-banner.png",
+    "width_px": 3840,
+    "height_px": 2160,
+    "sha256": "0f22c06f45b25d180213f98eff0068bbcf633964dbd62425449a0d422ddc10fe",
+    "source_url": "https://images.ctfassets.net/kftzwdyauwt9/6d9tdxmDBdbL2DutOYBSfU/3283c238f891d74f56a0124f12097157/dynamic-weird-machine-programming-social.png"
+  },
+  "markdown_file": "article.md"
+}
