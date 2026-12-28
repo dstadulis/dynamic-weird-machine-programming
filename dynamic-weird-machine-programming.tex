@@ -1,0 +1,741 @@
+% =============================================================================
+% Dynamic Weird Machine Programming — LaTeX Reimplementation
+%
+% Source article:
+%   Title:  Dynamic Weird Machine Programming
+%   Author: Dave Aitel, Member of Technical Staff at OpenAI
+%   Date:   December 15, 2026
+%   URL:    https://openai.com/index/dynamic-weird-machine-programming/
+%
+% Build (recommended):
+%   tectonic dynamic-weird-machine-programming.tex
+%   (also compatible with xelatex, lualatex, and pdflatex)
+%
+% Figure mode toggle:
+%   By default, both figures are rendered as native vector TikZ diagrams
+%   matching the original light-theme OpenAI diagrams. To embed the archived
+%   original high-resolution PNG figures instead, set \usetikzfiguresfalse
+%   (or build with: make USE_TIKZ=0).
+% =============================================================================
+
+\documentclass[10.5pt,letterpaper]{article}
+
+% --- Compile-time figure toggle (overrideable via -D / \def\USEPNGFIGURES{}) ---
+\newif\ifusetikzfigures
+\ifdefined\USEPNGFIGURES
+  \usetikzfiguresfalse
+\else
+  \usetikzfigurestrue
+\fi
+
+% --- Engine & Font Setup (XeTeX/Tectonic, LuaTeX, and pdfTeX compatible) ---
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sfdefault]{inter}
+  \usepackage[scale=0.86]{FiraMono}
+\else
+  \usepackage{fontspec}
+  \usepackage[sfdefault]{inter}
+  \usepackage[scale=0.86]{FiraMono}
+  \defaultfontfeatures{Ligatures=TeX}
+\fi
+
+% --- Page Geometry & Spacing ---
+\usepackage[
+  letterpaper,
+  top=0.90in,
+  bottom=0.90in,
+  left=0.92in,
+  right=0.92in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.22}
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{0.72em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
+% --- Math & Symbols ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% --- Color Palette (sampled from OpenAI light-theme article & figures) ---
+\usepackage[dvipsnames,svgnames]{xcolor}
+\definecolor{oaiInk}{HTML}{121414}
+\definecolor{oaiBody}{HTML}{212123}
+\definecolor{oaiMuted}{HTML}{5A5E63}
+\definecolor{oaiRule}{HTML}{D8DCE0}
+\definecolor{oaiGridRule}{HTML}{CBCFD0}
+\definecolor{oaiPillGray}{HTML}{EDEDEF}
+\definecolor{oaiSoftGray}{HTML}{F7F8F9}
+\definecolor{oaiMintBg}{HTML}{E7F6EE}
+\definecolor{oaiMintZone}{HTML}{EFFDF7}
+\definecolor{oaiMintStrong}{HTML}{BCEFD3}
+\definecolor{oaiEmerald}{HTML}{007842}
+\definecolor{oaiEmeraldBright}{HTML}{009966}
+\definecolor{oaiForest}{HTML}{073620}
+\definecolor{oaiPeachCell}{HTML}{FFF2E8}
+\definecolor{oaiAmberBg}{HTML}{FFF1DE}
+\definecolor{oaiAmber}{HTML}{BA6600}
+\definecolor{oaiLink}{HTML}{0B6E4F}
+
+\color{oaiBody}
+
+% --- Graphics, Callout Boxes, Headers, Headings, Links ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage{needspace}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=oaiLink,
+  urlcolor=oaiLink,
+  citecolor=oaiLink,
+  pdfborder={0 0 0},
+  bookmarksnumbered=false,
+  bookmarksopen=true,
+  pdftitle={Dynamic Weird Machine Programming},
+  pdfauthor={Dave Aitel, Member of Technical Staff at OpenAI},
+  pdfsubject={Driving a live heap corruption exploit with a reasoning model.},
+  pdfkeywords={dynamic weird machine programming, exploit development, NGINX, HTTP/2, CVE-2026-123007, GPT-6 Cyber, weird machines, cybersecurity}
+]{hyperref}
+
+% --- Non-breaking hyphen helper for "GPT-6 Cyber" ---
+\newcommand{\nbh}{\mbox{-}}
+\newcommand{\gptsix}{GPT\nbh6 Cyber}
+
+% --- Category / Tag Pill Macro ---
+\newcommand{\pill}[2]{%
+  \href{#2}{%
+    \tikz[baseline=(p.base)]{%
+      \node[
+        fill=oaiPillGray,
+        rounded corners=3pt,
+        inner xsep=6pt,
+        inner ysep=2.2pt,
+        text=oaiInk,
+        font=\footnotesize\bfseries
+      ] (p) {#1};%
+    }%
+  }%
+}
+
+% --- Section Heading Styling ---
+\titleformat{\section}
+  {\Large\bfseries\color{oaiInk}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\section}{0pt}{1.45em}{0.45em}
+
+% --- Running Headers & Footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{oaiRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{oaiMuted}Dynamic Weird Machine Programming}
+\fancyhead[R]{\footnotesize\color{oaiMuted}OpenAI Research \textperiodcentered{} Security}
+\fancyfoot[L]{\footnotesize\color{oaiMuted}\href{https://openai.com/index/dynamic-weird-machine-programming/}{openai.com/index/dynamic-weird-machine-programming}}
+\fancyfoot[R]{\footnotesize\color{oaiMuted}Page \thepage\ of \pageref{LastPage}}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[L]{\footnotesize\color{oaiMuted}Archived from \href{https://openai.com/index/dynamic-weird-machine-programming/}{openai.com/index/dynamic-weird-machine-programming} (published December 15, 2026)}
+  \fancyfoot[R]{\footnotesize\color{oaiMuted}Page \thepage\ of \pageref{LastPage}}
+}
+
+% --- Styled Summary Card & CTA Box ---
+\newtcolorbox{summarycard}{
+  enhanced,
+  breakable,
+  colback=oaiSoftGray,
+  colframe=oaiRule,
+  boxrule=0.6pt,
+  borderline west={2.5pt}{0pt}{oaiEmerald},
+  arc=5pt,
+  left=14pt,
+  right=14pt,
+  top=12pt,
+  bottom=12pt,
+  before skip=1.0em,
+  after skip=1.2em,
+  before upper={\setlength{\parskip}{0.58em}}
+}
+
+\newtcolorbox{ctacard}{
+  enhanced,
+  breakable,
+  colback=oaiMintZone,
+  colframe=oaiEmeraldBright!55!white,
+  boxrule=0.7pt,
+  arc=5pt,
+  left=14pt,
+  right=14pt,
+  top=10pt,
+  bottom=10pt,
+  before skip=1.0em,
+  after skip=1.0em
+}
+
+\newtcolorbox{figurecard}{
+  enhanced,
+  colback=white,
+  colframe=oaiRule,
+  boxrule=0.55pt,
+  arc=5pt,
+  left=8pt,
+  right=8pt,
+  top=10pt,
+  bottom=10pt,
+  before skip=0.4em,
+  after skip=0.4em
+}
+
+% =============================================================================
+% Document Body
+% =============================================================================
+\begin{document}
+\thispagestyle{firstpage}
+
+% --- Hero / Article Header ---
+\noindent
+{\small\color{oaiMuted}December 15, 2026}\hspace{0.75em}%
+\pill{Research}{https://openai.com/news/research/}\hspace{0.35em}%
+\pill{Security}{https://openai.com/news/security/}
+
+\vspace{0.55em}
+{\fontsize{25}{30}\selectfont\bfseries\color{oaiInk}Dynamic Weird Machine Programming\par}
+
+\vspace{0.25em}
+{\large\color{oaiMuted}Driving a live heap corruption exploit with a reasoning model.\par}
+
+\vspace{0.45em}
+{\small\color{oaiBody}\textbf{By:} Dave Aitel, Member of Technical Staff at OpenAI\par}
+
+\vspace{0.35em}
+{\color{oaiRule}\hrule height 0.6pt}
+
+% --- Summary Callout ---
+\begin{summarycard}
+{\large\bfseries\color{oaiInk}Summary}\par\vspace{0.45em}
+\itshape
+Some vulnerabilities that security teams considered too difficult to exploit may now be reliably exploitable with AI. Defenders should revisit how they assess exploitability and prioritize fixes.
+
+We describe a new exploitation technique, \textbf{dynamic weird machine programming}, in which a model can dynamically customize its payload and exploit techniques for the current live target, for example, by taking different actions based on disclosed heap memory contents. In our tests against an NGINX HTTP/2 vulnerability, \gptsix{} achieved code execution in every trial under conditions where a conventional exploit consistently failed.
+
+Historically, writing a reliable exploit was often quite difficult and time intensive: you had to account for subtle differences in many versions of the vulnerable application or library, different configurations, the language runtime and operating system beneath it, proxies that may run in front, a changing heap layout based on traffic volume, and more. Going from the initial proof of concept to a reliable exploit might take weeks or months of expert human time, or may simply be impossible because modeling remote target state was too complex.
+
+With dynamic weird machine programming, we demonstrate that an attacker no longer has to create a single exploit that works for every configuration. A model-in-the-loop exploit can customize the payload as it assesses the runtime state of the target. This can fundamentally change the in-the-wild realistic exploitability of a given vulnerability, and thus how important it is to prioritize fixing it.
+
+We share this approach to inform defenders that some vulnerabilities may be more reliably exploited than previous approaches would indicate. We recommend that defenders incorporate AI-assisted testing into vulnerability triage and revise CVSS scores where the evidence indicates higher exploitability. Going forward, we are evaluating how we can best share this exploitability context to inform defenders.
+\end{summarycard}
+
+% --- Introductory Narrative ---
+When we started building \href{https://openai.com/index/introducing-aardvark/}{Aardvark} nearly two years ago, we learned that finding bugs was often much easier than validating them. A defender needs to know whether a finding is real, what an attacker can do with it, and how urgently to act. Producing that evidence became the core of Aardvark, which evolved into \href{https://openai.com/index/codex-security-now-in-research-preview/}{Codex Security}, now part of \href{https://openai.com/daybreak/}{Daybreak}.
+
+A useful rough rubric is: \textbf{impact $\approx$ reliability of exploitation $\times$ number of vulnerable systems on the internet $\times$ importance of those systems}. Measuring the first term increasingly means asking a capable model to exploit the bug, with an experienced researcher guiding it. We measure how reliably it succeeds, what side effects it causes, how much work it takes to write the exploit, and which targets it can handle. Understanding these features is a key aspect of properly prioritizing defensive efforts.
+
+That question became concrete when \href{https://ikotaslabs.com/}{Ikotas Labs}, a Japanese security research firm, shared an NGINX HTTP/2 vulnerability they discovered using Codex, along with a working remote code execution exploit and proposed fixes. We wanted to understand which other deployments could be exploited outside their lab, how reliably, and what that meant for protecting our own systems.
+
+A vulnerability can remain present across years of software releases, while a reliable exploit works against only a handful of them. Every new build, operating system, or configuration can change the path from a bug to code execution. This is particularly true if the vulnerability is a heap overflow, which can be notoriously tricky to make reliably exploitable for remote code execution. As anyone who has tried to use their 100\% reliable-in-the-lab exploit on a real-world busy server knows, the heap constantly changes as other clients make requests and objects are allocated and freed. A technique that works in one environment, on one OS, with one usage pattern, may fail against the same vulnerable code in any other circumstances.
+
+Exploit writers typically handle these differences by testing across environments, adapting their exploits, adding logic to account for variations in the state of a running target. They groom memory, recover addresses, infer layouts, and retry when something does not line up. An exploit can become very reliable across the targets its author anticipated. When it encounters a condition outside that work, someone usually has to investigate the target and develop another path.
+
+Our follow-on NGINX exploit ran into exactly this problem. The HTTP/2 bug gave the exploit a live memory reader, which it used to identify its own objects in the server's heap and recover the details it needed from the running binary. But when the exploit encountered an unexpected byte in the object it planned to modify, its logic determined that continuing would crash the worker, so the script stopped. We could have spent another couple days trying to figure out how to groom the heap better, but another path presented itself.
+
+% =============================================================================
+\section*{Exploit primitives and (very) weird machines}
+\addcontentsline{toc}{section}{Exploit primitives and (very) weird machines}
+% =============================================================================
+
+Not to take everyone down a nostalgic drive through hacker history, but exploit writers have spent decades making the methodology of attacking a program more systematic.
+
+To start with, in the parlance of our times, an exploit ``primitive'' is an unintended operation that a vulnerability lets an attacker perform. It might mean you can use a particular memory corruption to read a piece of memory, write a chosen value, disclose an address, call a function, or manipulate the lifetime of an object. Different bugs can produce the same primitive, and one primitive can often be turned into another. Exploit development is the work of building useful capabilities from whatever control the target gives you, then combining them into a program.
+
+This is not a new process. In \href{https://www.coresecurity.com/sites/default/files/private-files/publications/2016/05/2002.gera_.About_Exploits_Writing.pdf}{About Exploits Writing}, gera described this process in 2002 as ``Turning bugs into primitives'' and ``Turning primitives into exploits.'' The following year, jp's \href{https://phrack.org/issues/61/advanced-doug-leas-malloc-exploits}{work on heap exploitation} showed how a constrained write could produce information leaks, which could then reveal the remote process's layout. The exploit could learn where things were as it ran, which became doubly important for exploiting targets with Address Space Layout Randomization and other modern mitigations.
+
+\href{https://www.usenix.org/publications/login/december-2011-volume-36-number-6/exploit-programming-buffer-overflows-weird}{Weird-machine research} gave the broader idea a name and pushed a philosophical take closer to a science of exploitation: a vulnerable program exposes unintended computational machinery. The primitives are its useful operations; the exploit is the program that combines them. Our question is how much of this work a reasoning model can do \emph{while the exploit is running}. \textbf{Given working primitives and feedback from the live target, can it find another path where a more static plan fails?}
+
+% =============================================================================
+\section*{``Programming'' the live target}
+\addcontentsline{toc}{section}{``Programming'' the live target}
+% =============================================================================
+
+Models are already useful throughout offensive security, from planning and reverse engineering to exploit development. But what if the model could reason about the target while the exploit was running? Could this address the NGINX exploit's reliability issues? We rethought how our exploit worked from the ground up. Rather than relying entirely on a set grooming plan and exploit logic, we let \gptsix{} decide what to inspect, interpret the results, and choose the next action. We also give it NGINX source code so it can connect the bytes returned by the live reader to the objects and code that use them. We call this approach ``\textbf{dynamic weird machine programming}.''
+
+% --- FIGURE 1: Dynamic Weird Machine Programming ---
+\begin{figure}[htbp]
+\centering
+\begin{figurecard}
+\ifusetikzfigures
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  every node/.style={font=\sffamily, text=oaiInk},
+  humanpill/.style={
+    fill=oaiPillGray,
+    rounded corners=3.5pt,
+    minimum width=1.96cm,
+    minimum height=0.76cm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  modelpill/.style={
+    fill=oaiMintBg,
+    rounded corners=3.5pt,
+    minimum width=1.96cm,
+    minimum height=0.76cm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  monoheader/.style={
+    font=\ttfamily\scriptsize\bfseries,
+    text=oaiInk
+  },
+  colhead/.style={
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  stepnum/.style={
+    font=\ttfamily\scriptsize\bfseries,
+    text=oaiInk,
+    anchor=west
+  },
+  steplabel/.style={
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk,
+    anchor=west
+  }
+]
+  % Title & Subtitle
+  \node[anchor=north west, font=\sffamily\large\bfseries, inner sep=0pt] at (0, 0)
+    {Dynamic Weird Machine Programming};
+  \node[anchor=north west, font=\sffamily\scriptsize, text=oaiBody, inner sep=0pt, text width=16.5cm] at (0, -0.52)
+    {AI's role in exploit development grows at each step, from finding bugs to writing and testing exploits, then adapting them as they run.};
+
+  % Header bar
+  \node[monoheader, anchor=west, inner sep=0pt] at (0, -1.35) {MODEL'S ROLE};
+  \node[monoheader] at (7.50, -1.35) {BEFORE EXECUTION};
+  \node[monoheader] at (14.28, -1.35) {DURING EXECUTION};
+
+  % Horizontal separator & vertical dashed divider
+  \draw[oaiInk, line width=0.75pt] (0, -1.66) -- (16.50, -1.66);
+  \draw[oaiInk, line width=0.75pt, dash pattern=on 3.2pt off 3.2pt] (11.98, -1.06) -- (11.98, -6.58);
+
+  % Column subheaders
+  \node[colhead] at (4.35, -2.18) {Find a\\candidate};
+  \node[colhead] at (6.45, -2.18) {Prove it's\\exploitable};
+  \node[colhead] at (8.55, -2.18) {Write the\\exploit};
+  \node[colhead] at (10.65, -2.18) {Test across\\setups};
+
+  % Row 01: No model
+  \node[stepnum, inner sep=0pt] at (0.00, -3.05) {01};
+  \node[steplabel, inner sep=0pt] at (0.50, -3.05) {No model};
+  \node[humanpill] at (4.35, -3.05) {Human};
+  \node[humanpill] at (6.45, -3.05) {Human};
+  \node[humanpill] at (8.55, -3.05) {Human};
+  \node[humanpill] at (10.65, -3.05) {Human};
+
+  % Row 02: Flag possible bugs
+  \node[stepnum, inner sep=0pt] at (0.00, -3.96) {02};
+  \node[steplabel, inner sep=0pt] at (0.50, -3.96) {Flag possible bugs};
+  \node[modelpill] at (4.35, -3.96) {Model};
+  \node[humanpill] at (6.45, -3.96) {Human};
+  \node[humanpill] at (8.55, -3.96) {Human};
+  \node[humanpill] at (10.65, -3.96) {Human};
+
+  % Row 03: Write the exploit
+  \node[stepnum, inner sep=0pt] at (0.00, -4.87) {03};
+  \node[steplabel, inner sep=0pt] at (0.50, -4.87) {Write the exploit};
+  \node[modelpill] at (4.35, -4.87) {Model};
+  \node[modelpill] at (6.45, -4.87) {Model};
+  \node[modelpill] at (8.55, -4.87) {Model};
+  \node[humanpill] at (10.65, -4.87) {Human};
+
+  % Row 04: Improve reliability
+  \node[stepnum, inner sep=0pt] at (0.00, -5.78) {04};
+  \node[steplabel, inner sep=0pt] at (0.50, -5.78) {Improve reliability};
+  \node[modelpill] at (4.35, -5.78) {Model};
+  \node[modelpill] at (6.45, -5.78) {Model};
+  \node[modelpill] at (8.55, -5.78) {Model};
+  \node[modelpill] at (10.65, -5.78) {Model};
+
+  % Right panel (DURING EXECUTION for 01-04)
+  % Document icon
+  \begin{scope}[shift={(14.28, -3.65)}]
+    \draw[oaiInk, line width=1.15pt, rounded corners=1.5pt]
+      (-0.19, -0.24) -- (0.19, -0.24) -- (0.19, 0.11) -- (0.06, 0.24) -- (-0.19, 0.24) -- cycle;
+    \draw[oaiInk, line width=0.95pt] (0.05, 0.24) -- (0.05, 0.10) -- (0.19, 0.10);
+    \draw[oaiInk, line width=0.95pt, line cap=round] (-0.10, 0.03) -- (0.01, 0.03);
+    \draw[oaiInk, line width=0.95pt, line cap=round] (-0.10, -0.06) -- (0.10, -0.06);
+    \draw[oaiInk, line width=0.95pt, line cap=round] (-0.10, -0.15) -- (0.10, -0.15);
+  \end{scope}
+  \node[align=center, font=\sffamily\small\bfseries] at (14.28, -4.55)
+    {Script follows\\prewritten rules};
+  \node[align=center, font=\sffamily\footnotesize, text=oaiBody] at (14.28, -5.45)
+    {No model during the run};
+
+  % Step 05 Mint Panel
+  \fill[oaiMintBg, rounded corners=6pt] (0, -6.92) rectangle (16.50, -10.82);
+
+  % Panel header row
+  \node[stepnum, inner sep=0pt] at (0.36, -7.38) {05};
+  \node[anchor=west, font=\sffamily\normalsize\bfseries, inner sep=0pt] at (0.86, -7.38)
+    {Dynamic weird machine programming};
+  \node[monoheader, anchor=east, inner sep=0pt] at (16.14, -7.38)
+    {NGINX UNDER HEAVY LOAD};
+  \draw[oaiInk, line width=0.65pt] (0.36, -7.78) -- (16.14, -7.78);
+
+  % 7 live memory byte boxes (5th highlighted)
+  \foreach \i in {1,...,7} {
+    \pgfmathsetmacro{\bx}{0.66 + (\i - 1) * 0.42}
+    \ifnum\i=5
+      \filldraw[fill=oaiPeachCell, draw=oaiInk, line width=0.95pt, rounded corners=2pt]
+        (\bx, -8.52) rectangle (\bx + 0.34, -8.98);
+    \else
+      \filldraw[fill=white, draw=oaiInk, line width=0.95pt, rounded corners=2pt]
+        (\bx, -8.52) rectangle (\bx + 0.34, -8.98);
+    \fi
+  }
+  \node[align=center, font=\sffamily\footnotesize\bfseries] at (2.09, -9.56)
+    {Unexpected byte\\in live memory};
+
+  % Branching connectors
+  \draw[oaiInk, line width=0.95pt] (4.00, -9.32) -- (4.62, -9.32);
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (4.62, -9.32) |- (5.38, -8.68);
+  \draw[oaiEmerald, line width=1.15pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (4.62, -9.32) |- (5.38, -9.96);
+
+  % Original script card & outcome
+  \node[
+    fill=white,
+    rounded corners=5pt,
+    minimum width=4.95cm,
+    minimum height=0.96cm,
+    font=\sffamily\small\bfseries,
+    text=oaiInk
+  ] (orig) at (7.92, -8.68) {Original script};
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (orig.east) -- (11.45, -8.68);
+  \node[anchor=west, font=\sffamily\small\bfseries] at (12.15, -8.68)
+    {Stopped to avoid a crash};
+
+  % GPT-6 Cyber card with feedback-loop arrows & outcome
+  \node[
+    fill=oaiMintStrong,
+    draw=oaiEmerald,
+    line width=1.25pt,
+    rounded corners=6pt,
+    minimum width=4.95cm,
+    minimum height=0.96cm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiForest
+  ] (agent) at (7.92, -9.96)
+    {\small\textbf{\gptsix}\\[-0.5pt]\footnotesize\mdseries Adapts to live feedback};
+  % Loop arrowheads on top (rightward) and bottom (leftward) borders
+  \draw[oaiEmerald, line width=1.25pt, line cap=round, line join=round]
+    ($(agent.north) + (-0.11, 0.10)$) -- ($(agent.north) + (0.04, 0.00)$) -- ($(agent.north) + (-0.11, -0.10)$);
+  \draw[oaiEmerald, line width=1.25pt, line cap=round, line join=round]
+    ($(agent.south) + (0.11, 0.10)$) -- ($(agent.south) + (-0.04, 0.00)$) -- ($(agent.south) + (0.11, -0.10)$);
+  \draw[oaiEmerald, line width=1.15pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (agent.east) -- (11.45, -9.96);
+  \node[anchor=west, font=\sffamily\small\bfseries] at (12.15, -9.96)
+    {Reached code execution};
+\end{tikzpicture}%
+}
+\else
+  \includegraphics[width=\linewidth]{figures/fig1-dwmp-light.png}
+\fi
+\end{figurecard}
+\end{figure}
+
+On our Rocky Linux test server under heavy load, the hardcoded exploit stopped in every run we observed. An agentic exploit for the same vulnerability using \gptsix{} reached code execution in every run under the same conditions, without knowing it was Rocky Linux ahead of time. A remote attacker generally has to infer the operating system and NGINX build from what the service reveals. Even knowing both leaves the heap state dependent on live traffic and network conditions. Using the live memory reader primitive from the vulnerability and a local copy of the NGINX source code, the model found another usable object, checked its assumptions against the running process, and directed the engine to complete the exploit completely on the fly. Our tests also expanded on public reports by showing that the vulnerability can yield both information disclosure and remote code execution on machines with and without AVX-512 support. The model can determine AVX-512 support at runtime.
+
+In other words, skilled exploit writers used to work out the exploit and then run it. Now with modern cyber models, \textbf{the exploit can keep working itself out while it runs}. \emph{No ``final version'' of the exploit ever needs to exist}. It is, in a sense, somewhat adaptable to live versions of the vulnerable target.
+
+% --- FIGURE 2: How an NGINX exploit handles a blocked overwrite ---
+\begin{figure}[htbp]
+\centering
+\begin{figurecard}
+\ifusetikzfigures
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  every node/.style={font=\sffamily, text=oaiInk},
+  monoheader/.style={
+    font=\ttfamily\scriptsize\bfseries,
+    text=oaiInk
+  },
+  rowlabel/.style={
+    anchor=west,
+    align=left,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  plainbox/.style={
+    fill=white,
+    draw=oaiInk,
+    line width=0.85pt,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  emeraldbox/.style={
+    fill=oaiMintZone,
+    draw=oaiEmeraldBright,
+    line width=1.15pt,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  },
+  amberbox/.style={
+    fill=oaiAmberBg,
+    draw=oaiAmber,
+    line width=0.95pt,
+    align=center,
+    font=\sffamily\footnotesize\bfseries,
+    text=oaiInk
+  }
+]
+  % Title
+  \node[anchor=north west, font=\sffamily\large\bfseries, inner sep=0pt] at (0, 0)
+    {How an NGINX exploit handles a blocked overwrite};
+
+  % Agentic execution soft mint background zone (drawn first so grid/boxes layer cleanly above)
+  \fill[oaiMintZone] (6.65, -6.92) rectangle (16.50, -11.20);
+
+  % Grid horizontal rules
+  \draw[oaiGridRule, line width=0.65pt] (0, -0.78) -- (16.50, -0.78);
+  \draw[oaiGridRule, line width=0.65pt] (0, -1.46) -- (16.50, -1.46);
+  \draw[oaiGridRule, line width=0.65pt] (0, -3.62) -- (16.50, -3.62);
+  \draw[oaiGridRule, line width=0.65pt] (0, -6.92) -- (16.50, -6.92);
+
+  % Grid vertical rules
+  \draw[oaiGridRule, line width=0.65pt] (2.10, -0.78) -- (2.10, -11.20);
+  \draw[oaiInk, line width=1.0pt, dash pattern=on 3.5pt off 3.5pt] (6.65, -0.78) -- (6.65, -11.20);
+
+  % Column headers
+  \node[monoheader] at (4.38, -1.12) {BEFORE EXECUTION};
+  \node[monoheader] at (11.58, -1.12) {DURING EXECUTION};
+
+  % -------------------------------------------------------------------------
+  % Row 1: Both workflows
+  % -------------------------------------------------------------------------
+  \node[rowlabel, inner sep=0pt] at (0.08, -2.54) {Both\\workflows};
+
+  \node[
+    plainbox,
+    minimum width=3.95cm,
+    minimum height=1.60cm,
+    align=left,
+    text width=3.45cm
+  ] (r1_before) at (4.38, -2.54) {Build and test\\exploit primitives};
+
+  \node[plainbox, minimum width=3.55cm, minimum height=1.02cm] (r1_obs) at (9.40, -2.54)
+    {Observe NGINX\\during the run};
+  \node[plainbox, minimum width=3.55cm, minimum height=1.02cm] (r1_chk) at (14.22, -2.54)
+    {Check planned\\overwrite};
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (r1_obs.east) -- (r1_chk.west);
+
+  % -------------------------------------------------------------------------
+  % Row 2: Scripted exploit
+  % -------------------------------------------------------------------------
+  \node[rowlabel, inner sep=0pt] at (0.08, -4.74) {Scripted\\exploit};
+
+  \node[emeraldbox, minimum width=3.42cm, minimum height=1.42cm] (r2_before) at (4.48, -4.74)
+    {Human or model\\scripts the\\primitives};
+
+  \node[plainbox, minimum width=3.52cm, minimum height=1.10cm] (r2_script) at (9.14, -4.74)
+    {Script follows\\prewritten logic};
+  \node[plainbox, minimum width=2.35cm, minimum height=1.10cm] (r2_nginx) at (15.10, -4.74)
+    {NGINX};
+
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (r2_before.east) -- (r2_script.west);
+  \draw[oaiInk, line width=0.95pt, {Stealth[length=2.2mm, width=1.7mm]}-{Stealth[length=2.2mm, width=1.7mm]}]
+    (r2_script.east) -- node[above=4pt, align=center, font=\sffamily\scriptsize, text=oaiBody]
+      {requests and\\observations} (r2_nginx.west);
+
+  \node[amberbox, minimum width=5.60cm, minimum height=0.70cm] (r2_stop) at (11.50, -6.34)
+    {No scripted fallback. Run stops.};
+  \draw[oaiAmber, line width=1.55pt, -{Stealth[length=2.4mm, width=2.0mm]}]
+    (9.08, -5.29) -- (9.08, -5.99);
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=oaiAmber] at (9.24, -5.64)
+    {Write precondition fails};
+
+  % -------------------------------------------------------------------------
+  % Row 3: Agentic exploit
+  % -------------------------------------------------------------------------
+  \node[rowlabel, inner sep=0pt] at (0.08, -8.10) {Agentic\\exploit};
+
+  \node[align=center, font=\sffamily\footnotesize\bfseries] (r3_tools) at (4.38, -7.52)
+    {Provide tools and libraries};
+  \node[align=center, font=\sffamily\footnotesize\bfseries] (r3_goal) at (4.38, -9.28)
+    {Give the model a goal};
+  \draw[oaiInk, line width=1.0pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (4.38, -7.82) -- (4.38, -8.92);
+
+  \node[emeraldbox, minimum width=2.98cm, minimum height=1.68cm] (r3_model) at (8.42, -7.98)
+    {Model chooses\\next action};
+  \node[plainbox, minimum width=2.16cm, minimum height=1.02cm] (r3_engine) at (12.18, -7.98)
+    {Exploit\\engine};
+  \node[plainbox, minimum width=1.65cm, minimum height=1.02cm] (r3_nginx) at (15.46, -7.98)
+    {NGINX};
+
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (r3_model.east) -- (r3_engine.west);
+  \draw[oaiInk, line width=0.95pt, -{Stealth[length=2.3mm, width=1.8mm]}]
+    (r3_engine.east) -- (r3_nginx.west);
+
+  % Live feedback loop from NGINX back to Model
+  \draw[oaiEmeraldBright, line width=1.85pt, -{Stealth[length=2.5mm, width=2.0mm]}]
+    (r3_nginx.south) |- (11.94, -9.24) -| (r3_model.south);
+  \node[font=\sffamily\scriptsize\bfseries, text=oaiInk] at (11.94, -9.52)
+    {Live feedback through the engine};
+
+  % Same-run example callout box
+  \node[
+    fill=white,
+    draw=oaiEmeraldBright,
+    line width=0.95pt,
+    anchor=north west,
+    text width=9.05cm,
+    align=left,
+    inner xsep=6pt,
+    inner ysep=5.5pt
+  ] at (6.93, -9.85) {%
+    {\sffamily\footnotesize\bfseries\color{oaiEmeraldBright}Same-run example}\\[2.5pt]%
+    {\sffamily\scriptsize\color{oaiInk}The model changed course mid-run and reached code execution.}%
+  };
+\end{tikzpicture}%
+}
+\else
+  \includegraphics[width=\linewidth]{figures/fig2-nginx-blocked-overwrite-light.png}
+\fi
+\end{figurecard}
+
+\vspace{0.35em}
+\begin{minipage}{0.94\linewidth}
+\centering
+\small\itshape\color{oaiBody}%
+Both clients use the same HTTP/2 bug and live memory reader, but the model-driven exploit chooses at runtime how to proceed given the disclosed heap state.
+\end{minipage}
+\end{figure}
+
+% =============================================================================
+\section*{The frontier is composition}
+\addcontentsline{toc}{section}{The frontier is composition}
+% =============================================================================
+
+The same pattern shows up when people use LLMs for web hacking. Consider an application where anyone can register an ordinary user account. A reporting feature has a SQL injection bug that gives logged-in users a limited read from the application's database. Elsewhere, the account recovery service stores redeemable password reset tokens in that database. A model can connect the pieces: create an account to reach the reporting feature, request a password reset for an administrator, use the reporting bug to retrieve that token, and redeem it through the normal recovery flow. Models are incredibly good at looking at an entire application and finding a way to combine tiny mistakes into a serious compromise.
+
+% =============================================================================
+\section*{Helping address the vulnerability}
+\addcontentsline{toc}{section}{Helping address the vulnerability}
+% =============================================================================
+
+We helped connect Ikotas Labs with F5/NGINX's security response team and shared our independent assessment of the vulnerability's impact.
+
+The issue is tracked as \texttt{CVE-2026-123007}. F5 released fixes for NGINX Open Source in versions 1.31.9 and 1.30.7. Operators should, of course, upgrade to the appropriate fixed release.
+
+% =============================================================================
+\section*{What we're doing and what defenders can do}
+\addcontentsline{toc}{section}{What we're doing and what defenders can do}
+% =============================================================================
+
+Our \href{https://openai.com/index/a-thousand-fewer-paths-to-root/}{Linux kernel work} shows how we're using our best models and substantial compute to find vulnerabilities in widely used open-source software, test their exploitability, and help maintainers fix them. We want defenders to have time to patch before comparable capabilities become widely available. Where possible, we aim to share our assessment of how exploitable these bugs are in practice. We're also improving our models' ability to find and patch vulnerabilities, write secure code, and make larger changes that harden existing code. As we learn more about limiting the impact of dynamic weird machine programming, we plan to share guidance and may release open-source skills or test harnesses.
+
+Through \href{https://openai.com/index/patch-the-planet/}{Patch the Planet}, we help open-source maintainers validate findings, develop and test patches, and coordinate disclosure. When a patch takes time to deploy, defenders can use \href{https://openai.com/index/introducing-shirudo/}{Shirudo}, an open-source runtime we released with Cisco, to test whether a temporary safeguard blocks an exploit without disrupting legitimate traffic.
+
+Of course, the best way to avoid complicated heap overflows is not to have as many of them - and in many cases full-scale proactive rewriting of risky legacy code to a memory-safe language is the best solution - we continue to invest in research and development in this area to help defenders get ahead of the problem along with research into better patching and more secure code generation.
+
+% =============================================================================
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+% =============================================================================
+
+Exploit writers already use LLMs to find vulnerabilities and develop exploits. Keeping the model involved at runtime changes a familiar question: Which versions does it work against? Traditionally, answering meant porting the exploit to different releases and configurations, then measuring reliability. Every new target could require more reverse engineering, a different strategy, and another round of testing.
+
+Our NGINX work shows how some of that work can move into the exploit itself. The model can inspect an unfamiliar target, combine the primitives it finds, and develop a path its author did not prepare in advance. Exploit portability used to be work you finished before shipping. We are exploring how much of it the exploit can do while it runs to properly understand a new paradigm in exploitation's effect on vulnerability impact.
+
+For defenders, the gap between ``vulnerable'' and ``reliably exploitable'' has always bought time. As models take on more of the porting work, defenders need to measure exploitability with those same capabilities. Put the model to work on the bug in realistic test environments, with expert guidance where needed. Record what it achieves, how reliably it succeeds, which deployments it can handle, and how much time and human help it takes. Combine that evidence with the number and importance of exposed systems to decide what to fix first. To secure software with models, it is not enough to just find bugs. We have to use them to find out what our bugs can actually do.
+
+% --- Codex / Daybreak CTA Card ---
+\begin{ctacard}
+\href{https://openai.com/codex/}{Get started with Codex} and install the \href{https://chatgpt.com/plugins/plugin_connector_1p_6317a32dbf5c81919acd66de6722daf5}{Daybreak plugin} to scan one of your repositories, investigate a finding, and test a fix in your environment. For advanced security testing, your team can \href{https://help.openai.com/articles/20001258-openai-daybreak-trusted-access}{request Daybreak Trusted Access}.
+\end{ctacard}
+
+% --- Article Footer Metadata ---
+\needspace{3\baselineskip}
+\vspace{0.3em}
+{\color{oaiRule}\hrule height 0.5pt}
+\vspace{0.5em}
+\noindent
+{\small\color{oaiMuted}\textbf{Tags:}}\hspace{0.4em}%
+\pill{2026}{https://openai.com/news/?tags=2026}\hspace{0.35em}%
+\pill{Cybersecurity}{https://openai.com/news/?tags=cybersecurity}%
+\hfill%
+{\small\color{oaiMuted}\textbf{Author:}\hspace{0.35em}\color{oaiInk}Dave Aitel}
+
+% --- Archival Reference Links Appendix ---
+\vspace{1.2em}
+\begin{tcolorbox}[
+  enhanced,
+  breakable,
+  colback=oaiSoftGray,
+  colframe=oaiRule,
+  boxrule=0.5pt,
+  arc=4pt,
+  left=12pt,
+  right=12pt,
+  top=9pt,
+  bottom=9pt,
+  before upper=\raggedright
+]
+{\small\bfseries\color{oaiInk}Referenced Links (Archival Print Index)}\par\vspace{0.35em}
+\footnotesize\color{oaiBody}
+\begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=0pt, parsep=0pt]
+  \item \textbf{Source article:} \url{https://openai.com/index/dynamic-weird-machine-programming/}
+  \item \textbf{Aardvark:} \url{https://openai.com/index/introducing-aardvark/}
+  \item \textbf{Codex Security:} \url{https://openai.com/index/codex-security-now-in-research-preview/}
+  \item \textbf{Daybreak:} \url{https://openai.com/daybreak/}
+  \item \textbf{Ikotas Labs:} \url{https://ikotaslabs.com/}
+  \item \textbf{gera (2002), \emph{About Exploits Writing}:} \url{https://www.coresecurity.com/sites/default/files/private-files/publications/2016/05/2002.gera_.About_Exploits_Writing.pdf}
+  \item \textbf{jp (2003), \emph{Advanced Doug lea's malloc exploits} (Phrack 61):} \url{https://phrack.org/issues/61/advanced-doug-leas-malloc-exploits}
+  \item \textbf{Bratus et al.\ (2011), \emph{Exploit Programming: From Buffer Overflows to ``Weird Machines''} (USENIX ;login:):} \url{https://www.usenix.org/publications/login/december-2011-volume-36-number-6/exploit-programming-buffer-overflows-weird}
+  \item \textbf{Linux kernel work:} \url{https://openai.com/index/a-thousand-fewer-paths-to-root/}
+  \item \textbf{Patch the Planet:} \url{https://openai.com/index/patch-the-planet/}
+  \item \textbf{Shirudo:} \url{https://openai.com/index/introducing-shirudo/}
+  \item \textbf{Codex:} \url{https://openai.com/codex/}
+  \item \textbf{Daybreak plugin:} \url{https://chatgpt.com/plugins/plugin_connector_1p_6317a32dbf5c81919acd66de6722daf5}
+  \item \textbf{Daybreak Trusted Access:} \url{https://help.openai.com/articles/20001258-openai-daybreak-trusted-access}
+\end{itemize}
+\end{tcolorbox}
+
+\end{document}
